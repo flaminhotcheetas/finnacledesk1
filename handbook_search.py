@@ -67,7 +67,41 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    raise NotImplementedError("Module 2: fill in search()")
+    # Get the question vector
+    question_vector = embed_question(question)
+    
+    # Open the ChromaDB collection
+    collection = open_collection()
+    
+    # Query for the TOP_K closest passages
+    results = collection.query(
+        query_embeddings=[question_vector],
+        n_results=TOP_K
+    )
+    
+    # Build list of passage dicts
+    passages = []
+    
+    # ChromaDB returns parallel lists nested in a results dict
+    ids = results["ids"][0]           # First query's IDs
+    distances = results["distances"][0]  # First query's distances
+    metadatas = results["metadatas"][0]  # First query's metadata
+    
+    for i in range(len(ids)):
+        # Calculate score: 1 - distance, clamped to [0, 1]
+        score = max(0.0, min(1.0, 1.0 - distances[i]))
+        
+        # Build passage dict from metadata
+        passage = {
+            "rule_id": metadatas[i]["rule_id"],
+            "title": metadatas[i]["title"],
+            "text": metadatas[i]["text"],
+            "source": metadatas[i]["source"],
+            "score": score
+        }
+        passages.append(passage)
+    
+    return passages
 
 
 def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
@@ -76,4 +110,19 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    raise NotImplementedError("Module 2: fill in found_rule_ids()")
+    # Build set of rule IDs that the search found
+    found_set = {p["rule_id"] for p in passages}
+    
+    # Find all rule IDs mentioned in the reply (using word boundaries)
+    mentioned_ids = RULE_ID.findall(reply)
+    
+    # Keep only IDs found in search, preserving order and removing duplicates
+    result = []
+    seen = set()
+    
+    for rule_id in mentioned_ids:
+        if rule_id in found_set and rule_id not in seen:
+            result.append(rule_id)
+            seen.add(rule_id)
+    
+    return result
