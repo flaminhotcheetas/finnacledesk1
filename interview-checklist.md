@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4. When an AI model's API fails or hits a rate limit, the system typically automatically retries the request a few times using **exponential backoff** (increasing the wait time between each attempt to avoid overwhelming the server). If all retries fail—or if the issue is a local network drop—the app gracefully handles the error and displays a fallback apology or connection prompt to the user.
 5.
 6.
-7.
+7. Every reply's cost comes from its **input and output tokens** (tracked in USD in LangSmith and summarized in eval reports), while speed is the **total seconds** taken to generate it. Multi-step pipelines like Module 3b chain two or three separate AI calls—such as routing, drafting, and self-checking—which multiplies both the token cost and total wait time.
 8.
