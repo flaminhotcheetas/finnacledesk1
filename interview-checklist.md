@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2. You verify an AI's answer through **grounding**, **guardrails**, and **automated evaluation**. First, you force the model to cite exact rule IDs retrieved directly from your search results and run a validation check in code that strips out any fabricated or non-existent IDs. Finally, you run automated **evals** against a golden test dataset to verify faithfulness and accuracy before deploying.
 3.
 4. When an AI model's API fails or hits a rate limit, the system typically automatically retries the request a few times using **exponential backoff** (increasing the wait time between each attempt to avoid overwhelming the server). If all retries fail—or if the issue is a local network drop—the app gracefully handles the error and displays a fallback apology or connection prompt to the user.
 5.
-6.
+6. The system uses **vector similarity search (top-k)** to retrieve rules by meaning, **hash sets** for instant lookup of valid rule IDs and duplicate claims, and **exponential backoff** for API retries. To ensure safe control flow, it enforces a **bounded directed graph** for agent steps, **regex pattern matching** to block unauthorized IDs, **decision tables** for no-code rule updates, and a **state machine** with **atomic conditional updates** so claims move forward once and in order.
 7. Every reply's cost comes from its **input and output tokens** (tracked in USD in LangSmith and summarized in eval reports), while speed is the **total seconds** taken to generate it. Multi-step pipelines like Module 3b chain two or three separate AI calls—such as routing, drafting, and self-checking—which multiplies both the token cost and total wait time.
 8.
