@@ -44,6 +44,7 @@ For each question, write two or three sentences in your own words, with one real
 
 3. So the agent cant view other peoples' claims, loop forever, or approve money on its own. We enforce this in code rather than prompts, where the tool has no employee ID input, a pre-check blocks other staff IDs before calling the AI, and theres a hard cap of 4 tool calls. At the end of the day, regular rule code decides the claim and a human manager has to approve it. 
 [3b] The agent cant view other peoples' claims, loop forever, or approve payouts on its own.
+[4] The AI is only allowed to read the receipt text and cannot approve, reject, or forward a claim on its own. Instead, decide_claim() uses pure Python code with no AI calls to check three fixed rules (meal limit, deadline, and duplicates), which prevents fake instructions on a receipt from tricking the system.
 
 4. When the API fails or rate limits us, the system just retries a few times with a slightly longer wait each time so it doesnt overload the server. If all tries fail, or if the Wi-Fi drops, it catches the error and gives a polite apology message instead of crashing.
 
@@ -51,8 +52,11 @@ For each question, write two or three sentences in your own words, with one real
 
 6. We basically match the right data structure to each job, like vector search to find rules by meaning, hash sets to instantly check rule IDs and duplicate claims, and exponential backoff for retries. For control flow, we use a bounded graph to stop infinite loops, pattern matching to block bad IDs upfront, decision tables for easy rule updates, and a state machine so claims only move forward once.
 [3b]match the right tool to each job, like vector search for handbook rules, hash sets for instant rule ID and duplicate checks, and exponential backoff for retries.
+[4]The system stores past claims as cleaned (vendor, date) pairs in a set for instant lookups instead of scanning the whole history.
 
 7. The cost is just based on input and output tokens, which we track in LangSmith and our eval reports
+[4]Filing a receipt uses just one AI call to read the image (1,533 tokens in 1.49 seconds), while the final decision runs in pure Python with zero AI cost in 0.07 seconds.
 
-8.built gemini_calls, RAG, claims tools, guard and agent, langGraph agent on top of the starter code. 
+
+8.built gemini_calls, RAG, claims tools, guard and agent, langGraph agent on top of the starter code, deciding a claim in a code. 
 
