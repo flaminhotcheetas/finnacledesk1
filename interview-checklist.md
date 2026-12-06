@@ -44,5 +44,5 @@ For each question, write two or three sentences in your own words, with one real
 4. When the API fails or rate limits us, the system just retries a few times with a slightly longer wait each time so it doesnt overload the server. If all tries fail, or if the Wi-Fi drops, it catches the error and gives a polite apology message instead of crashing.
 5.
 6. We basically match the right data structure to each job, like vector search to find rules by meaning, hash sets to instantly check rule IDs and duplicate claims, and exponential backoff for retries. For control flow, we use a bounded graph to stop infinite loops, pattern matching to block bad IDs upfront, decision tables for easy rule updates, and a state machine so claims only move forward once.
-7. The cost is just based on input and output tokens, which we track in LangSmith and our eval reports, and speed is literally just the seconds it takes to reply. Things like Module 3b need two or three separate AI calls in a row, which naturally multiplies both the cost and wait time.
+7. The cost is just based on input and output tokens, which we track in LangSmith and our eval reports
 8.
