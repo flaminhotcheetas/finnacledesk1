@@ -37,12 +37,19 @@ For each question, write two or three sentences in your own words, with one real
 
   
 
-1.
+1. 
+[3a]Basically, the chat page sends messages to handle() on the server, which checks our code guard first and then runs a LangGraph agent using MCP tools like search_handbook and get_my_expense_claims. 
 
-2 .Basically, we ground the AI in real search results so it has to quote exact rule IDs, and our code strips out any IDs it hallucinates or makes up. Plus, we run automated evals against a test set before deploying just to be sure its accurate.    
-3. So the agent cant view other peoples' claims, loop forever, or approve money on its own. We enforce this in code rather than prompts, where the tool has no employee ID input, a pre-check blocks other staff IDs before calling the AI, and theres a hard cap of 4 tool calls. At the end of the day, regular rule code decides the claim and a human manager has to approve it.
+2 .Basically, we ground the AI in real search results so it has to quote exact rule IDs, and our code strips out any IDs it hallucinates or makes up. Plus, we run automated evals against a test set before deploying just to be sure its accurate.   
+
+3. So the agent cant view other peoples' claims, loop forever, or approve money on its own. We enforce this in code rather than prompts, where the tool has no employee ID input, a pre-check blocks other staff IDs before calling the AI, and theres a hard cap of 4 tool calls. At the end of the day, regular rule code decides the claim and a human manager has to approve it. 
+[3a] The agent cant view other peoples' claims, loop forever, or approve payouts on its own.
+
 4. When the API fails or rate limits us, the system just retries a few times with a slightly longer wait each time so it doesnt overload the server. If all tries fail, or if the Wi-Fi drops, it catches the error and gives a polite apology message instead of crashing.
 5.
 6. We basically match the right data structure to each job, like vector search to find rules by meaning, hash sets to instantly check rule IDs and duplicate claims, and exponential backoff for retries. For control flow, we use a bounded graph to stop infinite loops, pattern matching to block bad IDs upfront, decision tables for easy rule updates, and a state machine so claims only move forward once.
+[3a]match the right tool to each job, like vector search for handbook rules, hash sets for instant rule ID and duplicate checks, and exponential backoff for retries.
+
 7. The cost is just based on input and output tokens, which we track in LangSmith and our eval reports
-8.
+8.built gemini_calls, RAG, claims tools, guard and agent, langGraph agent on top of the starter code. 
+
