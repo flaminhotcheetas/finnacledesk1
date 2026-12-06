@@ -35,11 +35,14 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
+  
+
 1.
-2. You verify an AI's answer through **grounding**, **guardrails**, and **automated evaluation**. First, you force the model to cite exact rule IDs retrieved directly from your search results and run a validation check in code that strips out any fabricated or non-existent IDs. Finally, you run automated **evals** against a golden test dataset to verify faithfulness and accuracy before deploying.
-3.
-4. When an AI model's API fails or hits a rate limit, the system typically automatically retries the request a few times using **exponential backoff** (increasing the wait time between each attempt to avoid overwhelming the server). If all retries fail—or if the issue is a local network drop—the app gracefully handles the error and displays a fallback apology or connection prompt to the user.
+
+2 .Basically, we ground the AI in real search results so it has to quote exact rule IDs, and our code strips out any IDs it hallucinates or makes up. Plus, we run automated evals against a test set before deploying just to be sure its accurate.    
+3. So the agent cant view other peoples' claims, loop forever, or approve money on its own. We enforce this in code rather than prompts, where the tool has no employee ID input, a pre-check blocks other staff IDs before calling the AI, and theres a hard cap of 4 tool calls. At the end of the day, regular rule code decides the claim and a human manager has to approve it.
+4. When the API fails or rate limits us, the system just retries a few times with a slightly longer wait each time so it doesnt overload the server. If all tries fail, or if the Wi-Fi drops, it catches the error and gives a polite apology message instead of crashing.
 5.
-6. The system uses **vector similarity search (top-k)** to retrieve rules by meaning, **hash sets** for instant lookup of valid rule IDs and duplicate claims, and **exponential backoff** for API retries. To ensure safe control flow, it enforces a **bounded directed graph** for agent steps, **regex pattern matching** to block unauthorized IDs, **decision tables** for no-code rule updates, and a **state machine** with **atomic conditional updates** so claims move forward once and in order.
-7. Every reply's cost comes from its **input and output tokens** (tracked in USD in LangSmith and summarized in eval reports), while speed is the **total seconds** taken to generate it. Multi-step pipelines like Module 3b chain two or three separate AI calls—such as routing, drafting, and self-checking—which multiplies both the token cost and total wait time.
+6. We basically match the right data structure to each job, like vector search to find rules by meaning, hash sets to instantly check rule IDs and duplicate claims, and exponential backoff for retries. For control flow, we use a bounded graph to stop infinite loops, pattern matching to block bad IDs upfront, decision tables for easy rule updates, and a state machine so claims only move forward once.
+7. The cost is just based on input and output tokens, which we track in LangSmith and our eval reports, and speed is literally just the seconds it takes to reply. Things like Module 3b need two or three separate AI calls in a row, which naturally multiplies both the cost and wait time.
 8.
