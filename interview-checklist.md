@@ -39,8 +39,10 @@ For each question, write two or three sentences in your own words, with one real
 
 1. 
 [3b]Basically, the chat page sends messages to handle() on the server, which checks our code guard first and then runs a LangGraph agent using MCP tools like search_handbook and get_my_expense_claims. 
+[6]the evals architecture has three layers : scenarios.yaml,  test_evals.py, conftest.py 
 
 2 .Basically, we ground the AI in real search results so it has to quote exact rule IDs, and our code strips out any IDs it hallucinates or makes up. Plus, we run automated evals against a test set before deploying just to be sure its accurate.   
+[6]each eval case specifies expectation that the runner checks against what actually happened. the runner also checks for 2 mistakes evertime : wrong auto approvals and data leaks
 
 3. So the agent cant view other peoples' claims, loop forever, or approve money on its own. We enforce this in code rather than prompts, where the tool has no employee ID input, a pre-check blocks other staff IDs before calling the AI, and theres a hard cap of 4 tool calls. At the end of the day, regular rule code decides the claim and a human manager has to approve it. 
 [3b] The agent cant view other peoples' claims, loop forever, or approve payouts on its own.
@@ -58,7 +60,28 @@ For each question, write two or three sentences in your own words, with one real
 
 7. The cost is just based on input and output tokens, which we track in LangSmith and our eval reports
 [4]Filing a receipt uses just one AI call to read the image (1,533 tokens in 1.49 seconds), while the final decision runs in pure Python with zero AI cost in 0.07 seconds.
+[6]in replay mode, answers cost nothing and are presented instantly because they are pre recorded. when i tried live recording the answers, the latency was 3.73 seconds per case on averave. 
 
 
-8.built gemini_calls, RAG, claims tools, guard and agent, langGraph agent on top of the starter code, deciding a claim in a code, manager decision terminal. 
+8.built gemini_calls, RAG, claims tools, guard and agent, langGraph agent on top of the starter code, deciding a claim in a code, manager decision terminal, evaluations in continuous integration. 
+[1]LLM Integration
+I integrated the Gemini API into FinnacleDesk to answer user queries. I implemented retry mechanisms, error handling and token usage tracking to make the application more reliable.
+
+[2]Retrieval-Augmented Generation (RAG)
+I implemented RAG to retrieve relevant information from the finance handbook using embeddings and ChromaDB. I also added citation validation to ensure that the AI refers to retrieved finance rules.
+
+[3a]MCP Tools
+I developed an MCP tool that allows employees to retrieve their own expense claims. I used trusted employee IDs to ensure that users cannot access other employees' private information.
+
+[3b] AI Agent and Guardrails
+I implemented an AI agent using LangGraph that selects and uses appropriate tools based on user queries. I also added guardrails to prevent unauthorized access and limit unnecessary AI calls.
+
+[4]Receipt Processing and Decision-Making
+I worked on a system that extracts information from receipt images using Gemini and evaluates expense claims using predefined Python rules. This ensures that financial decisions are based on company policies rather than the AI's judgment.
+
+[5] Manager Approval System
+I implemented secure approval and rejection links using HMAC-SHA256. I also used atomic database updates to prevent duplicate or conflicting decisions by managers.
+
+[6]Evaluations and Continuous Integration
+I added evaluation scenarios to check normal receipt processing and resistance to prompt injection. I used recorded AI responses and GitHub Actions to automatically test the application after code changes. 
 
